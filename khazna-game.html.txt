@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4c">
+<meta name="description" content="لعبة الخزينة: إيفنت في 6 أسابيع — لعبة إدارة مالية للجنة يوم صحي.">
+<title>لعبة الخزينة: إيفنت في 6 أسابيع — Financial Management</title>
+<style>
+html,body{margin:0;min-height:100%}
+body{background:#f2efe6}
+/* لعبة الخزينة — نظام التصميم المشترك بين النسختين */
+
+.kz-root{
+  /* brand layer — overridden per version below */
+  --brand:#0f5c4c; --brand-2:#16806a; --brand-deep:#093b31;
+  --brand-tint:#e7f0ec; --brand-line:#c6dcd3;
+  --paper:#f2efe6; --paper-2:#eae5d8;
+  --gold:#b0801f;
+
+  /* neutrals */
+  --surface:#ffffff; --surface-2:#fbfaf5;
+  --ink:#0c1a17; --ink-2:#2b3e38; --muted:#667872;
+  --line:#e4dfd3; --line-2:#efeade;
+
+  /* states */
+  --ok:#12774a; --ok-bg:#e9f6ef; --ok-line:#b9dfc9;
+  --bad:#ac2a20; --bad-bg:#fcecea; --bad-line:#eec8c3;
+  --warn:#96690f; --warn-bg:#fcf3e0; --warn-line:#ecd9ab;
+
+  --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --sh-card:0 1px 2px rgba(12,26,23,.05), 0 14px 30px -22px rgba(12,26,23,.45);
+  --sh-cta:0 12px 22px -14px rgba(15,92,76,.85);
+
+  direction:rtl; text-align:right;
+  color:var(--ink);
+  font-family:"Noto Sans Arabic","Noto Kufi Arabic","SF Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16.5px; line-height:1.72;
+  -webkit-text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(760px 420px at 100% -10%, var(--brand-tint) 0%, rgba(255,255,255,0) 60%),
+    radial-gradient(620px 380px at -10% 108%, var(--paper-2) 0%, rgba(255,255,255,0) 62%),
+    var(--paper);
+  padding:14px 0 30px;
+}
+.kz-root[data-brand="epsf"] .kz-mark{font-size:10px;letter-spacing:.02em}
+.kz-root[data-brand="epsf"]{
+  --brand:#0040c0; --brand-2:#1b5ce0; --brand-deep:#002c82;
+  --brand-tint:#e8edfb; --brand-line:#c6d3f5;
+  --paper:#f1f3f9; --paper-2:#e6eaf4;
+  --gold:#b57f16;
+  --sh-cta:0 12px 22px -14px rgba(0,64,192,.85);
+}
+.kz-root *{box-sizing:border-box}
+.kz-root :where(button){font:inherit;color:inherit;background:none;border:0;margin:0;padding:0}
+.kz-root :where(p,h1,h2,h3,ul,ol,li){margin:0;padding:0}
+.kz-root ul,.kz-root ol{list-style:none}
+.kz-root :focus-visible{outline:3px solid var(--brand-line);outline-offset:2px;border-radius:10px}
+
+.kz-wrap{max-width:520px;margin:0 auto;padding:0 16px}
+.kz-num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.lat{direction:ltr;unicode-bidi:isolate;display:inline-block;letter-spacing:.02em}
+.kz-ic{width:18px;height:18px;display:block;flex:0 0 auto}
+.kz-ic.lg{width:22px;height:22px}
+
+/* ---------- screen transition ---------- */
+.kz-screen{animation:kz-in .3s cubic-bezier(.2,.8,.25,1) both}
+@keyframes kz-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes kz-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes kz-pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes kz-bump{0%{transform:none}40%{transform:translateY(-2px) scale(1.06)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .kz-root *{animation:none!important;transition:none!important}
+}
+
+/* ---------- brand lockup ---------- */
+.kz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.kz-lockup{display:flex;align-items:center;gap:9px;min-width:0}
+.kz-mark{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--brand-2),var(--brand));
+  color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.04em;
+  box-shadow:0 8px 16px -10px var(--brand);
+}
+.kz-mark.sm{width:26px;height:26px;border-radius:9px;font-size:10px;box-shadow:none}
+.kz-locktext{display:flex;flex-direction:column;gap:6px;min-width:0}
+.kz-brandname{font-size:13.5px;font-weight:800;color:var(--brand-deep);line-height:1.6}
+.kz-kicker{font-size:11.5px;color:var(--muted);line-height:1.7}
+
+/* ---------- title ---------- */
+.kz-hero{padding:6px 2px 0}
+.kz-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--brand-deep);
+  background:var(--brand-tint);border:1px solid var(--brand-line);border-radius:999px;padding:4px 11px}
+.kz-h1{font-size:38px;line-height:1.2;font-weight:800;letter-spacing:0;margin-top:12px}
+.kz-sub{font-size:19px;font-weight:700;color:var(--brand-deep);margin-top:4px}
+.kz-lede{font-size:15.5px;line-height:1.95;color:var(--ink-2);margin-top:14px}
+
+.kz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.kz-stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 6px;text-align:center;box-shadow:var(--sh-card)}
+.kz-stat b{display:block;font-size:19px;font-weight:800;color:var(--brand-deep);line-height:1.5}
+.kz-stat span{display:block;font-size:11px;color:var(--muted);margin-top:5px;line-height:1.55}
+
+.kz-road{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px;position:relative}
+.kz-road li{position:relative;text-align:center;padding-top:26px}
+.kz-road li::before{content:"";position:absolute;top:11px;inset-inline-start:0;width:100%;height:2px;background:var(--brand-line);opacity:.7}
+.kz-road li:first-child::before{inset-inline-start:50%;width:50%}
+.kz-road li:last-child::before{width:50%}
+.kz-road .dot{position:absolute;top:0;inset-inline-start:50%;transform:translateX(50%);
+  width:24px;height:24px;border-radius:50%;background:var(--surface);border:1.5px solid var(--brand-line);
+  color:var(--brand-deep);font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.kz-road li:first-child .dot{background:linear-gradient(160deg,var(--brand-2),var(--brand));border-color:transparent;color:#fff}
+.kz-road .lbl{font-size:11px;color:var(--ink-2);line-height:1.4;display:block}
+
+.kz-rules{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 14px 12px;box-shadow:var(--sh-card)}
+.kz-rules li{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;font-size:13.5px;line-height:1.7;color:var(--ink-2);padding:5px 0}
+.kz-rules li + li{border-top:1px dashed var(--line-2)}
+.kz-rules .kz-ic{color:var(--gold);margin-top:3px;width:15px;height:15px}
+
+.kz-cta{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:56px;margin-top:20px;border-radius:var(--r-md);cursor:pointer;
+  background:linear-gradient(180deg,var(--brand-2),var(--brand));color:#fff;
+  font-size:17px;font-weight:800;box-shadow:var(--sh-cta);
+  transition:transform .12s ease, box-shadow .18s ease, filter .18s ease;
+  touch-action:manipulation;
+}
+.kz-cta:hover{filter:brightness(1.04)}
+.kz-cta:active{transform:translateY(1px) scale(.995);box-shadow:0 6px 14px -12px rgba(0,0,0,.6)}
+.kz-cta .kz-ic{width:17px;height:17px;opacity:.95}
+.kz-cta.ghost{background:var(--surface);color:var(--brand-deep);border:1.5px solid var(--brand-line);box-shadow:none}
+.kz-foot{font-size:12px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6}
+.kz-credit{font-size:12.5px;color:var(--ink-2);text-align:center;margin-top:6px;font-weight:600}
+.kz-credit .lat{color:var(--brand-deep);font-weight:800}
+
+/* ---------- top bar / progress ---------- */
+.kz-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.kz-mini{display:flex;align-items:center;gap:7px;min-width:0}
+.kz-mini .nm{font-size:11.5px;font-weight:800;color:var(--brand-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kz-round{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.kz-round b{color:var(--brand-deep);font-weight:800}
+
+.kz-meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kz-meter{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:9px 11px;box-shadow:var(--sh-card)}
+.kz-meter .kz-ic{color:var(--brand);opacity:.9}
+.kz-meter .k{font-size:11px;color:var(--muted);line-height:1.2}
+.kz-meter .v{font-size:17px;font-weight:800;color:var(--ink);line-height:1.2}
+.kz-meter .u{font-size:10.5px;color:var(--muted);font-weight:700}
+.kz-meter .col{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.kz-meter .line{display:flex;align-items:baseline;gap:3px}
+.kz-bump{animation:kz-bump .45s ease}
+
+.kz-prog{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+.kz-prog .seg{height:6px;border-radius:99px;background:#ded8c8;overflow:hidden}
+.kz-prog .seg i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .45s cubic-bezier(.2,.8,.25,1)}
+.kz-prog .seg.done{background:var(--brand-line)}
+.kz-root[data-brand="epsf"] .kz-prog .seg{background:#d8deee}
+
+/* ---------- card ---------- */
+.kz-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:18px 16px 17px;margin-top:12px;box-shadow:var(--sh-card)}
+.kz-ck{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.kz-ck b{color:var(--brand-deep);font-weight:800;font-size:11.5px}
+.kz-ck .tag{display:inline-flex;align-items:center;gap:5px;background:var(--brand-tint);color:var(--brand-deep);
+  border-radius:999px;padding:3px 9px}
+.kz-q{font-size:19.5px;line-height:1.6;font-weight:800;margin-top:9px}
+
+.kz-scn{margin-top:12px;background:var(--surface-2);border:1px solid var(--line-2);
+  border-inline-start:3px solid var(--gold);border-radius:var(--r-sm);padding:11px 12px;
+  font-size:14.5px;line-height:1.85;color:var(--ink-2)}
+.kz-scn b{color:var(--brand-deep)}
+
+.kz-opts{display:flex;flex-direction:column;gap:9px;margin-top:15px}
+.kz-opt{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;width:100%;text-align:right;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-md);
+  padding:12px 12px;min-height:56px;cursor:pointer;font-size:15.5px;line-height:1.65;color:var(--ink);
+  transition:border-color .15s ease, background .15s ease, opacity .2s ease, transform .1s ease;
+  animation:kz-rise .3s cubic-bezier(.2,.8,.25,1) both;touch-action:manipulation}
+.kz-opt .badge{flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:#f2eee2;color:#7d8b85;
+  font-size:13px;font-weight:800;display:grid;place-items:center;margin-top:2px;transition:background .15s,color .15s}
+.kz-opt .tx{flex:1 1 auto}
+.kz-opt:hover{border-color:var(--brand-line);background:#fffdf7}
+.kz-opt:active{transform:scale(.995)}
+.kz-opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+.kz-opt.correct .badge{background:var(--ok);color:#fff}
+.kz-opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.kz-opt.wrong .badge{background:var(--bad);color:#fff}
+.kz-opt.dim{opacity:.45}
+.kz-opt:disabled{cursor:default}
+.kz-opt:disabled:hover{border-color:var(--line);background:var(--surface)}
+.kz-opt.correct:disabled:hover{border-color:var(--ok);background:var(--ok-bg)}
+.kz-opt.wrong:disabled:hover{border-color:var(--bad);background:var(--bad-bg)}
+.kz-hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px}
+
+/* ---------- feedback ---------- */
+.kz-fb{margin-top:14px;border-radius:var(--r-md);border:1px solid;padding:13px 13px 12px;animation:kz-pop .24s ease-out both}
+.kz-fb.ok{background:var(--ok-bg);border-color:var(--ok-line)}
+.kz-fb.mid{background:var(--warn-bg);border-color:var(--warn-line)}
+.kz-fb.bad{background:var(--bad-bg);border-color:var(--bad-line)}
+.kz-fb .top{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.kz-fb .vt{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;min-width:0}
+.kz-fb.ok .vt{color:#0c6a42}
+.kz-fb.mid .vt{color:#8a5f0c}
+.kz-fb.bad .vt{color:#94231a}
+.kz-fb .badge-ic{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;color:#fff}
+.kz-fb.ok .badge-ic{background:var(--ok)}
+.kz-fb.mid .badge-ic{background:var(--warn)}
+.kz-fb.bad .badge-ic{background:var(--bad)}
+.kz-fb .pts{font-size:12px;font-weight:800;color:var(--ink-2);background:rgba(255,255,255,.75);
+  border-radius:999px;padding:3px 10px;white-space:nowrap}
+.kz-fb .why{font-size:14.5px;line-height:1.85;color:#22352f;margin-top:9px}
+.kz-fb .why b{color:var(--brand-deep)}
+.kz-fb .money{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-top:11px;padding-top:9px;border-top:1px dashed rgba(12,26,23,.16);font-size:12.5px;color:#4d625a}
+.kz-fb .money .d{font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:5px}
+.kz-fb .money .d.pos{color:var(--ok)}
+.kz-fb .money .d.neg{color:var(--bad)}
+.kz-fb .money .d.flat{color:var(--muted)}
+
+/* ---------- round intro / round end ---------- */
+.kz-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--brand-deep);
+  background:var(--brand-tint);border:1px solid var(--brand-line);border-radius:999px;padding:4px 11px}
+.kz-rt{font-size:26px;line-height:1.32;font-weight:800;margin-top:10px}
+.kz-track{font-size:11.5px;color:var(--muted);margin-top:6px;direction:ltr;text-align:right}
+.kz-rbody{font-size:15px;line-height:1.95;color:var(--ink-2);margin-top:13px}
+.kz-rbody b{color:var(--brand-deep)}
+.kz-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}
+.kz-fact{background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:9px 5px;text-align:center}
+.kz-fact b{display:block;font-size:16px;font-weight:800;color:var(--brand-deep);line-height:1.3}
+.kz-fact span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;line-height:1.4}
+
+.kz-score{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.kz-score b{font-size:44px;font-weight:800;line-height:1;color:var(--brand-deep);letter-spacing:-.5px}
+.kz-score span{font-size:14.5px;font-weight:700;color:var(--muted)}
+
+.kz-brk{margin-top:14px;border-top:1px solid var(--line-2);padding-top:4px}
+.kz-brk .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;
+  border-bottom:1px dashed var(--line-2);font-size:13.5px;color:var(--ink-2)}
+.kz-brk .row:last-child{border-bottom:0}
+.kz-brk .val{font-weight:800;color:var(--brand-deep);font-size:13.5px}
+.kz-brk .val.pos{color:var(--ok)}
+
+/* ---------- final ---------- */
+.kz-ring{--p:0;width:168px;height:168px;border-radius:50%;margin:6px auto 0;display:grid;place-items:center;
+  background:conic-gradient(var(--brand) calc(var(--p)*1%), #e2dccb 0);position:relative}
+.kz-root[data-brand="epsf"] .kz-ring{background:conic-gradient(var(--brand) calc(var(--p)*1%), #dbe1f0 0)}
+.kz-ring::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--surface)}
+.kz-ring .in{position:relative;z-index:1;text-align:center;line-height:1.15}
+.kz-ring b{display:block;font-size:40px;font-weight:800;color:var(--ink);letter-spacing:-1px}
+.kz-ring span{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.kz-grade{text-align:center;margin-top:16px}
+.kz-grade h3{font-size:22px;font-weight:800;color:var(--brand-deep);line-height:1.35}
+.kz-grade p{font-size:14.5px;line-height:1.85;color:var(--ink-2);margin-top:7px}
+.kz-note{margin-top:14px;font-size:13.5px;line-height:1.85;color:#4d625a;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:11px 12px}
+.kz-quote{margin-top:14px;font-size:14px;line-height:1.95;color:var(--ink-2);
+  border-inline-start:3px solid var(--gold);padding-inline-start:12px}
+
+@media (max-width:380px){
+  .kz-meter{gap:6px;padding:8px 9px}
+  .kz-meter .v{font-size:15px}
+  .kz-meter .u{font-size:10px}
+  .kz-meter .kz-ic{width:16px;height:16px}
+}
+@media (max-width:360px){
+  .kz-h1{font-size:33px}
+  .kz-q{font-size:18px}
+  .kz-stat b{font-size:17px}
+  .kz-mark{width:34px;height:34px}
+}
+@media (min-width:430px){
+  .kz-root{font-size:17px}
+  .kz-h1{font-size:41px}
+  .kz-q{font-size:20.5px}
+}
+
+</style>
+</head>
+<body>
+<div id="kz"></div>
+<noscript><p style="padding:24px;text-align:center;font-family:Tahoma,Arial,sans-serif">اللعبة محتاجة JavaScript شغّال في المتصفح.</p></noscript>
+<script>
+// @ts-nocheck
+/* لعبة الخزينة — المحرّك والواجهة (نسخة واحدة للنسختين) */
+function mountKhazna(root, brand) {
+if (root.dataset.kzMounted === '1') return;
+root.dataset.kzMounted = '1';
+root.classList.add('kz-root');
+root.setAttribute('dir', 'rtl');
+
+var START_BAL = 20000;
+var ROUNDS = [
+{
+  id: 1, title: "ابِن الميزانية", short: "الميزانية",
+  track: "Scope & Objectives · Annual Budgeting",
+  intro: "معاك <b>20,000 جنيه</b> سقف أعلى لموازنة اليوم الصحي، والتكاليف المعروفة من العروض جاهزة: قاعة وخيام 4,000، طباعة بانرات 2,500، مستلزمات فحص 3,500، ضيافة المتطوعين 2,000، نقل المعدات 1,000، هدايا وتوزيعات 1,500 — إجمالي <b>14,500 جنيه</b>. قدامك خمس قرارات قبل ما تصرف جنيه واحد.",
+  qs: [
+    {
+      k: "قرار 1 من 5",
+      q: "الاحتياطي قبل أي حاجة: تحطّه كام؟",
+      sc: "القاعدة: احتياطي طوارئ 10 بالميّة على الأقل من إجمالي الموازنة، وكبند لوحده.",
+      opts: [
+        { t: "2,000 جنيه في بند لوحده اسمه «احتياطي طوارئ»", best: true, pts: 1, bal: 0,
+          why: "14,500 + 2,000 = 16,500، يفضل 3,500 للبنود الإضافية. الاحتياطي بند ظاهر، فتقدر تصرف منه بمحضر تعديل وموافقة وقت الحاجة، وتفضل قادر تشرح كل جنيه." },
+        { t: "1,000 جنيه مخبّية جوه بند الهدايا", pts: 0, bal: 0,
+          why: "ده مش احتياطي، ده مبلغ مخبّي. لو مش بند ظاهر في الميزانية، مش هتقدر تصرف منه من غير ما تكسر بند تاني، ومش هتقدر تثبت إنه موجود." },
+        { t: "مفيش احتياطي، هناخد من الهدايا لو احتجنا", pts: 0, bal: 0,
+          why: "أول قرار بيوقّع الخزنة. أي مفاجأة في السعر هتبقى سحب من بند مش بتاعها ومن غير موافقة، وده اسمه تغيير موازنة مخفي." }
+      ]
+    },
+    {
+      k: "قرار 2 من 5",
+      q: "بعد التكاليف المعروفة (14,500) والاحتياطي (2,000)، فاضل كام جنيه؟",
+      sc: "السقف 20,000 جنيه، والإجمالي المعروف مع الاحتياطي 16,500.",
+      opts: [
+        { t: "3,500 جنيه", best: true, pts: 1, bal: 0,
+          why: "20,000 − 16,500 = 3,500. ده اللي تقدر تحطّ فيه بند إضافي واحد مكتوب ومحدّد بسعره، زي مياه للمشاركين أو شاشة عرض." },
+        { t: "5,500 جنيه", pts: 0, bal: 0,
+          why: "20,000 − 14,500 = 5,500، بس ده قبل ما تحسب الاحتياطي. بعد ما تحجز 2,000 للاحتياطي يفضل 3,500 بس." },
+        { t: "1,500 جنيه", pts: 0, bal: 0,
+          why: "20,000 − 16,500 = 3,500 مش 1,500. راجع الحساب: 14,500 + 2,000 = 16,500، والفاضي 3,500." }
+      ]
+    },
+    {
+      k: "قرار 3 من 5",
+      q: "مطلوب مصدرين دخل على الأقل. أنهي اتنين تعتمد عليهم فعلاً؟",
+      sc: "الدخل بيحدد إنت تقدر تصرف كام. لو الدخل مش مضمون، الصرف بيتأجل.",
+      opts: [
+        { t: "اشتراكات المشاركين + راعي الإيفنت", best: true, pts: 1, bal: 0,
+          why: "اتنين مصادر حقيقية للإيفنت، والمتوقع من كل واحد بيتكتب بالرقم. لو واحد اتأخر، التاني بيمسك الموقف." },
+        { t: "سلفة من عضو + فلوس الجمعية الأساسية", pts: 0, bal: 0,
+          why: "السلفة الشخصية ممنوعة أصلاً («مفيش فلوس من بّر ه»)، وفلوس الجمعية مش دخل للإيفنت. ده مش مصادر دخل، ده خلط موازنات." },
+        { t: "دعم الكلية بس، وهو كفاية", pts: 0, bal: 0,
+          why: "مصدر واحد مش كفاية. لو الدعم اتأخر أو قلّ، مفيش بديل، والصرف كله بيقف." }
+      ]
+    },
+    {
+      k: "قرار 4 من 5",
+      q: "التكلفة المتغيرة 20 جنيه لكل مشارك. لو الحضور زاد 50 مشارك، يحصل إيه؟",
+      sc: "التكلفة المتغيرة = اللي بتزيد مع كل مشارك (ماتريال، ضيافة، شهادة).",
+      opts: [
+        { t: "التكلفة تزيد 1,000 جنيه، والميزانية لازم تستحملها", best: true, pts: 1, bal: 0,
+          why: "20 × 50 = 1,000 جنيه. التكلفة المتغيرة بتتحسب على أعلى عدد متوقع قبل الإيفنت، مش بعد ما الفلوس تخلص." },
+        { t: "مفيش حاجة، التكلفة ثابتة", pts: 0, bal: 0,
+          why: "التكلفة الثابتة هي القاعة والطباعة. المتغيرة بتزيد مع كل مشارك، ولو مش حسبتها هتلاقي نفسك بتدفع من الاحتياطي." },
+        { t: "الاحتياطي بيغطيها، مش محتاجة حساب", pts: 0, bal: 0,
+          why: "الاحتياطي للطوارئ مش لتغطية تقدير غلط في العدد. لو استهلكته في التكلفة المتغيرة، مش هيفضل معاك حاجة للمفاجآت." }
+      ]
+    },
+    {
+      k: "قرار 5 من 5",
+      q: "إزاي تفصل موازنة الإيفنت عن موازنة الجمعية؟",
+      sc: "ده اللي بيحدد إذا كنت هتقدر تقول في الآخر «الإيفنت كسب ولا خسر».",
+      opts: [
+        { t: "صفحة أو أعمدة لوحدها للإيفنت، وفلوسه ما تختلطش بفلوس الجمعية", best: true, pts: 1, bal: 0,
+          why: "الفصل هو اللي بيخلي الرقم مفهوم. كل جنيه داخل أو خارج للإيفنت بيتسجل في مكانه، والتقرير بيبقى قابل للمراجعة." },
+        { t: "نفس شيت موازنة الجمعية السنوية، من غير أعمدة", pts: 0, bal: 0,
+          why: "الخلط معناه إنك مش هتعرف الإيفنت كسب ولا خسر، وأي مراجعة هتطلع أرقام مش مفهومة. ده بالظبط اللي اتسجل كمخالفة في مستند 7." },
+        { t: "في نوتة أمين الخزينة الشخصية", pts: 0, bal: 0,
+          why: "النوتة الشخصية مش دفتر. اللي مش مكتوب في دفتر الخزنة مش محسوب، ومش هينفع في تسليم ولا مراجعة." }
+      ]
+    }
+  ]
+},
+{
+  id: 2, title: "مواقف الكاش فلو", short: "الكاش فلو",
+  track: "Cash Flow Management · Risk Management & Debts · Internal Controls",
+  intro: "خمس بطاقات مواقف بتوصل قبل الإيفنت. في كل بطاقة تلات اختيارات: واحد أحسن قرار، وواحد مقبول، وواحد غلط. <b>أحسن قرار بنقطتين، والمقبول بنقطة، والغلط بصفر</b> — والرصيد بيتحرك في الحال.",
+  qs: [
+    {
+      k: "بطاقة 1 من 5", q: "تعمل إيه؟",
+      sc: "<b>الكاش فلو — الراعي اتأخر.</b> الراعي وعد بـ5,000 جنيه وقال هيحوّل قبل الإيفنت بأسبوع. فاضل 3 أيام ومفيش تحويل، والمطبعة عايزة عربون 2,500 بكرة.",
+      opts: [
+        { t: "ادفع للمطبعة من فلوس الجمعية الأساسية وكمّل", pts: 0, bal: -2500,
+          why: "خلط موازنة الإيفنت بموازنة الجمعية. الصرف ممنوع قبل تأمين الفلوس، والأسوأ إنك بتسحب من فلوس مش بتاعتك ومش متسجلة كإيفنت." },
+        { t: "كلّم المطبعة تأجّل التسليم يومين، وتابع الراعي بمكالمة ورسالة موثّقة", best: true, pts: 2, bal: 0, note: "لما التحويل يوصل: +5,000 جنيه",
+          why: "الصرف ممنوع قبل تأمين الفلوس، والمتابعة الموثّقة هي اللي بتحمي حقك. تأجيل يومين أرخص بكتير من عربون من فلوس الجمعية، ولما التحويل يوصل بيرجع الرصيد لطبيعته." },
+        { t: "خد سلفة من زميلك وردّها بعد التحويل", pts: 1, bal: -2500,
+          why: "سلفة شخصية = مخالفة واضحة («مفيش فلوس من بّر ه»). بتنقذ اليوم بس بتسجّل عليك مخالفة، وبتخلي فلوس الإيفنت متعلقة بشخص مش بالخزنة." }
+      ]
+    },
+    {
+      k: "بطاقة 2 من 5", q: "تعمل إيه؟",
+      sc: "<b>السلف والرقابة — متطوع عايز سلفة.</b> متطوع في اللجنة بيقول: «هاتلي 1,000 جنيه سلفة من درج الكاش، وهردّها الشهر الجاي».",
+      opts: [
+        { t: "اديله كاش على طول، وهو راجل ثقة", pts: 0, bal: -1000,
+          why: "كاش من الدرج من غير مستند = فلوس ضايعة في الدفتر. الثقة مش مستند، وأول ما الرصيد يقل مش هتعرف تفسّر السبب." },
+        { t: "ورقة سلفة موقّعة منه + موافقة تانية من المعتمد + خصم من مستحقاته", best: true, pts: 2, bal: 0, note: "الكاش خرج 1,000 بس مسجّل كسلفة على مستحقاته — مش خسارة",
+          why: "السلفة ممكنة، بس بمستند وتوقيع وخصم من المستحقات. كده الفلوس مسجّلة ومرجّعة، والرصيد مش بيتأثر بالخسارة." },
+        { t: "ارفض نهائيًا", pts: 1, bal: 0,
+          why: "الرفض آمن للخزنة بس مش أحسن قرار: السلفة ممكنة لو بمستند وموافقة. رفضها نهائي ممكن يخسّرك متطوع شغّال في الإيفنت." }
+      ]
+    },
+    {
+      k: "بطاقة 3 من 5", q: "تعمل إيه؟",
+      sc: "<b>المخاطر — القاعة غلّت السعر.</b> قبل الإيفنت بـ5 أيام، صاحب القاعة بيقول السعر زاد 800 جنيه بسبب الكهرباء.",
+      opts: [
+        { t: "خد من بند الاحتياطي، واكتب محضر تعديل موازنة بسيط بالموافقة", best: true, pts: 2, bal: -800,
+          why: "الاحتياطي موجود عشان كده بالظبط، والتعديل بيتوثّق بمحضر وموافقة. الرصيد بينزل 800 بس الميزانية تفضل مفهومة وقابلة للمراجعة." },
+        { t: "اشطب 800 من بند الضيافة والهدايا من غير ما تقول لحد", pts: 0, bal: -800,
+          why: "نفس الـ800 جنيه، بس من غير موافقة ولا محضر. ده تغيير موازنة مخفي، وأول سؤال في المراجعة هيبقى «ليه الضيافة قلت؟»" },
+        { t: "ألغي الإيفنت", pts: 0, bal: 0,
+          why: "إلغاء إيفنت عشان 800 جنيه = خسارة أكبر: فلوس مدفوعة، سمعة، ومشاركين اتكلمت معاهم. القرار أكبر بكتير من المشكلة." }
+      ]
+    },
+    {
+      k: "بطاقة 4 من 5", q: "تعمل إيه؟",
+      sc: "<b>المرتجعات — طلبات استرداد.</b> 15 مشارك عايزين يرجعوا تذكرة بـ40 جنيه = 600 جنيه. سياسة الاسترداد ما كانتش مكتوبة ولا معلنة.",
+      opts: [
+        { t: "رجّع الكاش على طول لأي حد يطلب", pts: 0, bal: -600,
+          why: "استرداد من غير سياسة مكتوبة معناه إن كل واحد هيطلب رقم مختلف، ومفيش قاعدة تحمي الخزنة ولا المشاركين." },
+        { t: "رجّع حسب سياسة معلنة قبل الإيفنت؛ وبما إنها مش معلنة، رجّع المبلغ ووثّق الدرس", best: true, pts: 2, bal: -600,
+          why: "السياسة بتتكتب وتتعلن قبل الإيفنت. طالما مش معلنة، الفلوس أمانة عندك فترجّعها، والدرس يتوثّق عشان المرة الجاية يبقى عندك قاعدة." },
+        { t: "ارفض الاسترداد خالص", pts: 0, bal: 0,
+          why: "بتوفّر 600 جنيه ومقابلها سمعة اللجنة. مفيش سياسة معلنة، فمفيش سند ترفض على أساسه — وده أرخص طريقة تخسر مشاركين." }
+      ]
+    },
+    {
+      k: "بطاقة 5 من 5", q: "تعمل إيه؟",
+      sc: "<b>المستندات — فاتورة المطبعة.</b> المطبعة عايزة 2,500 جنيه كاش، وبتقول: «الإيصال هجيبه بعدين، إحنا معروفين».",
+      opts: [
+        { t: "ادفع كاش من غير إيصال، وبعدين نشوف", pts: 0, bal: -2500,
+          why: "«معروفين» مش مستند. فلوس خرجت من غير إيصال = مش هتقدر تثبت إنها اتدفعت، ولا إن المبلغ صح." },
+        { t: "اطلب فاتورة أو إيصال مستلم، وادفع تحويل أو بموافقة تانية", best: true, pts: 2, bal: -2500,
+          why: "مفيش دفع من غير مستند، مهما كان المورّد معروف. إيصال مستلم + تحويل أو موافقة تانية = الدفتر يقفل صح." },
+        { t: "ادفع واكتبها في الدفتر «مصاريف متنوعة»", pts: 0, bal: -2500,
+          why: "التسجيل مش بديل عن المستند، و«مصاريف متنوعة» مش تصنيف — ده مكان بيتخبّي فيه كل حاجة مش مفهومة، وأول حاجة المراجع هيسأل عنها." }
+      ]
+    }
+  ]
+}
+
+,
+{
+  id: 3, title: "افحص المستندات", short: "المستندات",
+  track: "Record Keeping & Documentation · Internal Controls",
+  intro: "8 مستندات من دفتر الخزنة. <b>4 سليمة و4 فيها مخالفة</b>. لكل مستند: «سليم» ولا «فيه مخالفة»، و<b>نقطة لكل تصنيف صح</b>. المستند اللي فيه مخالفة هتشوف سببها في الحال.",
+  qs: [
+    {
+      k: "مستند 1 من 8", type: "yn", ok: false,
+      q: "أمين الخزينة دفع 2,000 جنيه للمطبعة كاش من غير إيصال، وكتب في نوتة شخصية «اتدفع للمطبعة».",
+      why: "مفيش مستند ولا إيصال، والتسجيل في نوتة شخصية مش دفتر. لازم إيصال + تصنيف في دفتر الخزنة، وإلا الحركة مش محسوبة."
+    },
+    {
+      k: "مستند 2 من 8", type: "yn", ok: true,
+      q: "صرف 6,000 جنيه على معدات، وعليه توقيع أمين الخزينة وتوقيع رئيس اللجنة، والحد المعتمد للصرف بتوقيع واحد هو 5,000.",
+      why: "فوق حد الـ5,000 لازم توقيعين، وده اللي حصل بالظبط. المستند سليم: المبلغ فوق الحد، والموافقتين موجودين."
+    },
+    {
+      k: "مستند 3 من 8", type: "yn", ok: false,
+      q: "نفس الشخص وافق على الصرف، وسحب الكاش من البنك، وسجّل الحركة في الدفتر.",
+      why: "فصل المهام مكسور: نفس الشخص بيوافق ويسحب ويسجّل. لازم حد تاني يراجع أو يعتمد، وإلا مفيش رقابة على الفلوس."
+    },
+    {
+      k: "مستند 4 من 8", type: "yn", ok: true,
+      q: "تسوية شهرية بين كشف البنك والدفتر، موقّعة من أمين الخزينة، وفيها فرق 50 جنيه مكتوب سببه واتقفل.",
+      why: "تسوية شهرية موقّعة، والفرق مفسّر ومقفول. ده اللي بيمنع الأرقام تكذب بعدين، وهو أحسن مستند في الملف."
+    },
+    {
+      k: "مستند 5 من 8", type: "yn", ok: false,
+      q: "فلوس الجمعية اتدفع منها جراب موبايل لعضو، ومكتوب في الدفتر «هيرجّعها بعدين».",
+      why: "خلط فلوس الجمعية باحتياج شخصي، ومفيش مستند ولا موافقة. «هيرجّعها بعدين» مش تصنيف ولا مستند."
+    },
+    {
+      k: "مستند 6 من 8", type: "yn", ok: true,
+      q: "اللائحة المالية بتحدد سقف مصروف نثري 500 جنيه، واتصرف 480 جنيه بمستند ومبرر مكتوب.",
+      why: "جوه السقف المكتوب (480 أقل من 500)، وبمستند ومبرر. المستند سليم لأنه التزم باللائحة ووثّق السبب."
+    },
+    {
+      k: "مستند 7 من 8", type: "yn", ok: false,
+      q: "موازنة الإيفنت متسجلة في نفس شيت موازنة الجمعية السنوية، من غير أعمدة ولا صفحة منفصلة.",
+      why: "مفيش فصل بين موازنة الإيفنت وموازنة الجمعية. النتيجة إنك مش هتعرف الإيفنت كسب ولا خسر، والتقرير مش هيفهم منه حاجة."
+    },
+    {
+      k: "مستند 8 من 8", type: "yn", ok: true,
+      q: "عند التسليم، أمين الخزينة القديم سلّم الدفتر والعقود والالتزامات المفتوحة والرصيد، واتوقّع استلام.",
+      why: "تسليم كامل: دفتر، عقود، التزامات مفتوحة، رصيد، وتوقيع استلام. ده اللي بيقفل بند الشفافية والتسليم في الجدول."
+    }
+  ]
+},
+{
+  id: 4, title: "نقطة التعادل", short: "التعادل",
+  track: "Event & Project Financial Control · Financial Reporting & Variance Analysis",
+  intro: "إيفنت تاني: <b>ورشة إسعافات أولية</b> للأعضاء. التكاليف الثابتة: مدرب 3,000 + قاعة 1,500 + طباعة شهادات 1,000 + تجهيزات 500 = <b>6,000 جنيه</b>. التكلفة المتغيرة 30 جنيه لكل مشارك، ورسم الاشتراك 80 جنيه للمشارك. المطلوب: تعرف الورشة هتكسب ولا هتخسر قبل ما تعلن عنها.",
+  qs: [
+    {
+      k: "قرار 1 من 5", q: "الهامش من كل مشارك كام؟",
+      sc: "الهامش = الرسم − التكلفة المتغيرة. ده اللي كل مشارك بيضيفه لتغطية الثابت.",
+      opts: [
+        { t: "50 جنيه", best: true, pts: 1, bal: 0, why: "80 − 30 = 50 جنيه. كل مشارك بيسيب 50 جنيه تغطي بيهم التكاليف الثابتة (6,000)." },
+        { t: "80 جنيه", pts: 0, bal: 0, why: "80 هو الرسم كامل، بس منه 30 جنيه ماتريال وضيافة. اللي بيفضل لتغطية الثابت 50 بس." },
+        { t: "30 جنيه", pts: 0, bal: 0, why: "30 هي التكلفة المتغيرة للمشارك، مش الهامش. الهامش = 80 − 30 = 50." }
+      ]
+    },
+    {
+      k: "قرار 2 من 5", q: "نقطة التعادل كام مشارك؟",
+      sc: "نقطة التعادل = التكاليف الثابتة ÷ الهامش من كل مشارك.",
+      opts: [
+        { t: "120 مشارك", best: true, pts: 1, bal: 0, why: "6,000 ÷ 50 = 120 مشارك. عند 120 بالظبط الإيراد = التكلفة، ومفيش ربح ولا خسارة." },
+        { t: "90 مشارك", pts: 0, bal: 0, why: "90 مشارك أقل من التعادل، وهنا بتخسر 1,500 جنيه. التعادل 6,000 ÷ 50 = 120." },
+        { t: "200 مشارك", pts: 0, bal: 0, why: "200 رقم أكبر من اللازم. 6,000 ÷ 50 = 120 بس، وأي حد فوق 120 بيبدأ يربّح." }
+      ]
+    },
+    {
+      k: "قرار 3 من 5", q: "لو حضر 90 مشارك، النتيجة إيه؟",
+      sc: "الإيراد = العدد × 80. التكلفة = 6,000 + (العدد × 30).",
+      opts: [
+        { t: "خسارة 1,500 جنيه", best: true, pts: 1, bal: 0, why: "إيراد 7,200 − تكلفة 8,700 = خسارة 1,500 جنيه. 90 مشارك أقل من نقطة التعادل بـ30 مشارك، و30 × 50 = 1,500." },
+        { t: "ربح 1,500 جنيه", pts: 0, bal: 0, why: "الإشارة مقلوبة. الإيراد 7,200 والتكلفة 8,700، يعني خسارة 1,500 مش ربح." },
+        { t: "صفر — تعادل", pts: 0, bal: 0, why: "التعادل عند 120 مشارك مش 90. عند 90 لسه ناقص 30 مشارك × 50 جنيه هامش = خسارة 1,500." }
+      ]
+    },
+    {
+      k: "قرار 4 من 5", q: "ولو حضر 150 مشارك؟",
+      sc: "نفس الحساب: إيراد = 150 × 80، وتكلفة = 6,000 + (150 × 30).",
+      opts: [
+        { t: "ربح 1,500 جنيه", best: true, pts: 1, bal: 0, why: "إيراد 12,000 − تكلفة 10,500 = ربح 1,500. 30 مشارك فوق التعادل × 50 جنيه = 1,500." },
+        { t: "خسارة 1,500 جنيه", pts: 0, bal: 0, why: "الإشارة مقلوبة. فوق نقطة التعادل بتكسب: 12,000 − 10,500 = ربح 1,500." },
+        { t: "ربح 3,000 جنيه", pts: 0, bal: 0, why: "الحساب: 150 × 80 = 12,000، والتكلفة 6,000 + 4,500 = 10,500، فالربح 1,500 مش 3,000." }
+      ]
+    },
+    {
+      k: "قرار 5 من 5", q: "لو النتيجة سلبية عند 90 مشارك، إيه أحسن إجراء تصحيحي؟",
+      sc: "الإجراء لازم يغيّر رقم من أرقام التعادل: يقلّل الثابت أو يزوّد الهامش.",
+      opts: [
+        { t: "راعي بـ1,500 جنيه، أو مدرب أرخص، أو رفع الرسم لـ90، أو دمج مجموعتين في قاعة واحدة", best: true, pts: 2, bal: 0,
+          why: "كل واحد فيهم بيغيّر رقم حقيقي: الراعي والمدرب والقاعة المشتركة بيقللوا الثابت، ورفع الرسم لـ90 بيخلي الهامش 60 ونقطة التعادل 100 مشارك. ده إجراء بالأرقام." },
+        { t: "نلغي الورشة", pts: 0, bal: 0,
+          why: "الإلغاء مش إجراء تصحيحي، ده خسارة كاملة. الفريق اللي بيلغي بيفقد فرصة التعلم، والورشة كانت ممكنة برقم واحد اتغيّر." },
+        { t: "نستنى ونشوف الحضور", pts: 0, bal: 0,
+          why: "الاستنى مش قرار. الإجراء التصحيحي بيتاخد قبل الإعلان، مش بعد ما الفلوس تتصرف." }
+      ]
+    }
+  ]
+}
+];
+
+var GRADES = [
+  { min: 26, t: "أمين خزينة محترف", d: "الخزنة في إيد أمينة. بتعرف الأرقام، وبتحمي كل جنيه بمستند وموافقة. تقدر تقف قدام أي لجنة وتدافع عن كل قرار." },
+  { min: 21, t: "خزينة ماشية صح", d: "أساسك سليم وقراراتك الكبيرة صح. اللي ضاع منك في التفاصيل: مستند ناقص أو موافقة ناقصة. ده بالظبط اللي بيفتح باب المشاكل بعدين." },
+  { min: 15, t: "خزنة محتاجة متابعة", d: "بتعرف الأرقام، بس بتسيب المستندات والموافقات. الخزنة بتوقع من الحاجات الصغيرة دي مش من الحسابات." },
+  { min: 0, t: "خزنة مفتوحة", d: "الأساسيات لسه مش في مكانها: الاحتياطي، المستند، والموافقة قبل الصرف. ابدأ بيهم، وبعدها الأرقام هتبقى أسهل بكتير." }
+];
+
+var CLOSING = "«اللعبة خلصت، بس الشغل الحقيقي مش في الأرقام. الشغل الحقيقي إن كل قرار خدته، ليه بند في الجدول: الميزانية، الكاش فلو، الرقابة، المستندات، التقرير، التسليم. لو الأربعة دول ماشيين صح، الخزنة بتنام مرتاحة. ولو واحد فيهم سايب، الأرقام بتكذب بعدين.»";
+
+/* ===== محرّك اللعبة ===== */
+var app = root;
+var TOTAL_Q = 0, TOTAL_PTS = 0, ROUND_PTS = [];
+for (var _r = 0; _r < ROUNDS.length; _r++) {
+  var _s = 0;
+  for (var _q = 0; _q < ROUNDS[_r].qs.length; _q++) {
+    var _m = ROUNDS[_r].qs[_q].type === "yn" ? 1 : 0;
+    if (ROUNDS[_r].qs[_q].opts) for (var _o = 0; _o < ROUNDS[_r].qs[_q].opts.length; _o++) {
+      if (ROUNDS[_r].qs[_q].opts[_o].pts > _m) _m = ROUNDS[_r].qs[_q].opts[_o].pts;
+    }
+    _s += _m;
+  }
+  ROUND_PTS.push(_s); TOTAL_PTS += _s; TOTAL_Q += ROUNDS[_r].qs.length;
+}
+var BEST_BAL = START_BAL + 5000 - 800 - 600 - 2500; /* 21,100 */
+
+var S;
+function newState() {
+  return { screen: "title", r: 0, q: 0, bal: START_BAL, score: 0, done: 0,
+           chosen: -1, got: 0, delta: 0, note: "", rScore: 0, rScores: [], sponsor: false };
+}
+function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function curQ() { return ROUNDS[S.r].qs[S.q]; }
+
+/* ===== الواجهة ===== */
+
+var BR = {
+  key: (brand && brand.key) || "fin",
+  name: (brand && brand.name) || "Financial Management",
+  kicker: (brand && brand.kicker) || "منطقة أمين الخزينة",
+  mark: (brand && brand.mark) || "FM",
+  credit: (brand && brand.credit) || "إعداد: محمد هاني",
+  footer: (brand && brand.footer) || ""
+};
+
+app.setAttribute("data-brand", BR.key);
+
+var SVG = {
+  wallet: '<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H18a2 2 0 0 1 2 2v1"/><path d="M3 8.5V17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M21 10h-4a2.5 2.5 0 0 0 0 5h4z"/>',
+  star: '<path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/>',
+  check: '<path d="M4.5 12.5l5 5 10-10"/>',
+  cross: '<path d="M6 6l12 12M18 6L6 18"/>',
+  alert: '<path d="M12 4.5v9"/><path d="M12 17.4v.2"/>',
+  arrow: '<path d="M14 6l-6 6 6 6"/>',
+  replay: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V10h-5.5"/>',
+  shield: '<path d="M12 3.5l7 3v5.2c0 4.2-2.9 7.2-7 8.8-4.1-1.6-7-4.6-7-8.8V6.5z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  doc: '<path d="M6.5 3.5h7l4.5 4.5v12.5h-11.5z"/><path d="M13.5 3.5V8H18"/><path d="M9 12.5h6M9 16h4"/>'
+};
+
+function icon(name, cls) {
+  return '<svg class="kz-ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[name] + '</svg>';
+}
+
+var last = { bal: null, score: null };
+var firstRender = true;
+
+function roundAnswered() {
+  if (S.screen === "intro") return 0;
+  if (S.screen === "rend" || S.screen === "final") return ROUNDS[S.r].qs.length;
+  return S.screen === "fb" ? S.q + 1 : S.q;
+}
+
+function hud() {
+  var R = ROUNDS[S.r], answered = roundAnswered(), segs = "", i, f;
+  for (i = 0; i < ROUNDS.length; i++) {
+    f = 0;
+    if (i < S.r) f = 100;
+    else if (i === S.r) f = Math.round(answered / R.qs.length * 100);
+    segs += '<span class="seg' + (f === 100 ? " done" : "") + '"><i style="width:' + f + '%"></i></span>';
+  }
+  var bumpBal = last.bal !== null && last.bal !== S.bal ? " kz-bump" : "";
+  var bumpPts = last.score !== null && last.score !== S.score ? " kz-bump" : "";
+  return '<div class="kz-top">' +
+      '<span class="kz-mini"><span class="kz-mark sm">' + BR.mark + '</span>' +
+      '<span class="nm lat">' + BR.name + '</span></span>' +
+      '<span class="kz-round">الجولة <b class="kz-num">' + (S.r + 1) + '/' + ROUNDS.length + '</b></span>' +
+    '</div>' +
+    '<div class="kz-meters">' +
+      '<div class="kz-meter"><span class="kz-ic-wrap">' + icon("wallet") + '</span>' +
+        '<span class="col"><span class="k">الرصيد</span>' +
+        '<span class="line"><b class="v kz-num' + bumpBal + '">' + fmt(S.bal) + '</b><span class="u">جنيه</span></span></span>' +
+      '</div>' +
+      '<div class="kz-meter"><span class="kz-ic-wrap">' + icon("star") + '</span>' +
+        '<span class="col"><span class="k">النقط</span>' +
+        '<span class="line"><b class="v kz-num' + bumpPts + '">' + S.score + ' / ' + TOTAL_PTS + '</b></span></span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="kz-prog" role="progressbar" aria-label="تقدّم اللعبة" aria-valuemin="0" aria-valuemax="100" ' +
+      'aria-valuenow="' + Math.round((S.r * 100 + answered / R.qs.length * 100) / ROUNDS.length) + '">' + segs + '</div>';
+}
+
+function lockup() {
+  return '<div class="kz-head"><span class="kz-lockup">' +
+    '<span class="kz-mark">' + BR.mark + '</span>' +
+    '<span class="kz-locktext">' +
+      '<span class="kz-brandname lat">' + BR.name + '</span>' +
+      '<span class="kz-kicker">' + BR.kicker + '</span>' +
+    '</span></span></div>';
+}
+
+function creditLine() {
+  return '<p class="kz-credit">' + (BR.footer ? '<span class="lat">' + BR.footer + '</span> · ' : '') + BR.credit + '</p>';
+}
+
+function titleScreen() {
+  return '<div class="kz-screen"><div class="kz-wrap">' + lockup() +
+    '<div class="kz-hero">' +
+      '<h1 class="kz-h1">لعبة الخزينة</h1>' +
+      '<p class="kz-sub">إيفنت في 6 أسابيع</p>' +
+      '<p class="kz-lede">إنت أمين خزينة لجنة بتنظّم «يوم صحي» في الجامعة. معاك 20,000 جنيه، وقدامك أربع جولات: ميزانية، مواقف كاش فلو، مستندات، ونقطة تعادل. كل قرار بتاخده بيتحسب على الرصيد في الحال.</p>' +
+    '</div>' +
+    '<div class="kz-stats">' +
+      '<div class="kz-stat"><b class="kz-num">20,000</b><span>جنيه رصيد افتتاحي</span></div>' +
+      '<div class="kz-stat"><b class="kz-num">4</b><span>جولات · ' + TOTAL_Q + ' قرار</span></div>' +
+      '<div class="kz-stat"><b class="kz-num">' + TOTAL_PTS + '</b><span>نقطة في الآخر</span></div>' +
+    '</div>' +
+    '<ol class="kz-road">' +
+      '<li><span class="dot">1</span><span class="lbl">الميزانية</span></li>' +
+      '<li><span class="dot">2</span><span class="lbl">الكاش فلو</span></li>' +
+      '<li><span class="dot">3</span><span class="lbl">المستندات</span></li>' +
+      '<li><span class="dot">4</span><span class="lbl">التعادل</span></li>' +
+    '</ol>' +
+    '<ul class="kz-rules">' +
+      '<li>' + icon("shield") + '<span>الاحتياطي 10 بالميّة مش رفاهية، وبيبقى بند ظاهر في الميزانية.</span></li>' +
+      '<li>' + icon("shield") + '<span>مفيش صرف من غير مستند، ومفيش تغيير موازنة من غير موافقة.</span></li>' +
+      '<li>' + icon("shield") + '<span>الوقت ماشي: القرار اللي مش بيتاخد في وقته بيتحسب كأنه ما اتعملش.</span></li>' +
+    '</ul>' +
+    '<button class="kz-cta" data-a="go">ابدأ اللعب' + icon("arrow") + '</button>' +
+    '<p class="kz-foot">من غير إنترنت ومن غير تسجيل · بتشتغل على الموبايل</p>' +
+    creditLine() +
+  '</div></div>';
+}
+
+function introScreen() {
+  var R = ROUNDS[S.r];
+  return '<div class="kz-screen"><div class="kz-wrap">' + hud() +
+    '<div class="kz-card">' +
+      '<span class="kz-pill">الجولة ' + (S.r + 1) + ' من ' + ROUNDS.length + '</span>' +
+      '<h2 class="kz-rt">' + R.title + '</h2>' +
+      '<div class="kz-track">' + R.track + '</div>' +
+      '<p class="kz-rbody">' + R.intro + '</p>' +
+      '<div class="kz-facts">' +
+        '<div class="kz-fact"><b class="kz-num">' + R.qs.length + '</b><span>قرارات</span></div>' +
+        '<div class="kz-fact"><b class="kz-num">' + ROUND_PTS[S.r] + '</b><span>نقطة في الجولة</span></div>' +
+        '<div class="kz-fact"><b class="kz-num">' + fmt(S.bal) + '</b><span>جنيه في الخزنة</span></div>' +
+      '</div>' +
+    '</div>' +
+    '<button class="kz-cta" data-a="next">يلا بينا' + icon("arrow") + '</button>' +
+  '</div></div>';
+}
+
+function correctIndex(q) {
+  if (q.type === "yn") return q.ok ? 0 : 1;
+  for (var j = 0; j < q.opts.length; j++) if (q.opts[j].best) return j;
+  return -1;
+}
+
+function optHtml(q, i, state) {
+  var label, txt, cls = "kz-opt", isYn = q.type === "yn";
+  if (isYn) {
+    label = i === 0 ? "✓" : "✕";
+    txt = i === 0 ? "المستند سليم" : "المستند فيه مخالفة";
+  } else {
+    label = String(i + 1);
+    txt = q.opts[i].t;
+  }
+  if (state === "fb") {
+    var ci = correctIndex(q);
+    if (i === ci) cls += " correct";
+    else if (i === S.chosen) cls += " wrong";
+    else cls += " dim";
+  }
+  return '<button class="' + cls + '" data-a="pick" data-i="' + i + '" style="animation-delay:' + (i * 45) + 'ms"' +
+    (state === "fb" ? " disabled" : "") + '>' +
+    '<span class="badge">' + label + '</span><span class="tx">' + txt + '</span></button>';
+}
+
+function fbBlock(q, i) {
+  var ok, cls, verdict, why;
+  if (q.type === "yn") {
+    ok = (i === (q.ok ? 0 : 1));
+    cls = ok ? "ok" : "bad";
+    verdict = ok ? "تصنيف صح" : "تصنيف غلط";
+    why = "<b>" + (q.ok ? "المستند ده سليم." : "المستند ده فيه مخالفة.") + "</b> " + q.why;
+  } else {
+    var o = q.opts[i];
+    ok = !!o.best;
+    cls = ok ? "ok" : (o.pts > 0 ? "mid" : "bad");
+    verdict = ok ? "أحسن قرار" : (o.pts > 0 ? "قرار مقبول" : "قرار غلط");
+    why = o.why;
+    if (!ok) {
+      var bt = "";
+      for (var j = 0; j < q.opts.length; j++) if (q.opts[j].best) bt = q.opts[j].t;
+      why = "<b>أحسن قرار كان: " + bt + ".</b> " + why;
+    }
+  }
+  var badge = cls === "ok" ? icon("check") : (cls === "mid" ? icon("alert") : icon("cross"));
+  var money;
+  if (S.delta !== 0) {
+    money = '<div class="money"><span>الرصيد بعد القرار</span><span class="d ' + (S.delta < 0 ? "neg" : "pos") + '">' +
+      '<span class="kz-num">' + fmt(S.bal) + '</span> جنيه · ' + (S.delta < 0 ? "ناقص " : "زايد ") +
+      '<span class="kz-num">' + fmt(Math.abs(S.delta)) + '</span></span></div>';
+  } else {
+    money = '<div class="money"><span>الرصيد</span><span class="d flat"><span class="kz-num">' + fmt(S.bal) +
+      '</span> جنيه · ما اتحركش</span></div>';
+  }
+  var note = S.note ? '<div class="money" style="border-top:0;padding-top:0">' + S.note + '</div>' : "";
+  return '<div class="kz-fb ' + cls + '" data-fb="1">' +
+    '<div class="top"><span class="vt"><span class="badge-ic">' + badge + '</span>' + verdict + '</span>' +
+    '<span class="pts">' + (S.got > 0 ? '<span class="kz-num">+' + S.got + '</span> نقطة' : "0 نقطة") + '</span></div>' +
+    '<div class="why">' + why + '</div>' + money + note + '</div>';
+}
+
+function askScreen() {
+  var R = ROUNDS[S.r], q = curQ(), isFb = S.screen === "fb", h, i;
+  h = '<div class="kz-screen"><div class="kz-wrap">' + hud() +
+    '<div class="kz-card">' +
+      '<div class="kz-ck"><span class="tag">الجولة ' + (S.r + 1) + ' · ' + R.short + '</span>' +
+      '<b>' + q.k + '</b></div>' +
+      '<h2 class="kz-q">' + q.q + '</h2>' +
+      (q.sc ? '<div class="kz-scn">' + q.sc + '</div>' : "") +
+      '<div class="kz-opts">';
+  if (q.type === "yn") h += optHtml(q, 0, S.screen) + optHtml(q, 1, S.screen);
+  else for (i = 0; i < q.opts.length; i++) h += optHtml(q, i, S.screen);
+  h += '</div>';
+  if (isFb) h += fbBlock(q, S.chosen);
+  else h += '<p class="kz-hint">اختار إجابة واحدة · مفيش رجوع بعد الاختيار</p>';
+  h += '</div>';
+  if (isFb) h += '<button class="kz-cta" data-a="next">' +
+    (S.q + 1 < R.qs.length ? "السؤال اللي بعده" : "خلّص الجولة") + icon("arrow") + '</button>';
+  return h + '</div></div>';
+}
+
+function roundEndScreen() {
+  var R = ROUNDS[S.r], got = S.rScores[S.r] || 0, max = ROUND_PTS[S.r];
+  var msg = got === max ? "كل قرارات الجولة صح. ده اللي بيمشي الخزنة." :
+            got >= max * 0.6 ? "أغلب القرارات صح، والباقي بيتصلّح بالتفاصيل." :
+            "الجولة دي خدت منك فلوس ونقط. راجع الأسباب اللي فاتت قبل ما تكمل.";
+  return '<div class="kz-screen"><div class="kz-wrap">' + hud() +
+    '<div class="kz-card">' +
+      '<span class="kz-pill">خلصت الجولة ' + (S.r + 1) + '</span>' +
+      '<h2 class="kz-rt">' + R.title + '</h2>' +
+      '<div class="kz-score"><b class="kz-num">' + got + '</b><span>من ' + max + ' نقطة</span></div>' +
+      '<p class="kz-rbody">' + msg + '</p>' +
+      '<div class="kz-brk">' +
+        '<div class="row"><span>إجمالي النقط لحد دلوقتي</span><span class="val"><span class="kz-num">' + S.score +
+          '</span> من <span class="kz-num">' + TOTAL_PTS + '</span></span></div>' +
+        (S.r === 1 ? '<div class="row"><span>تحويل الراعي اللي وصل في آخر الجولة</span><span class="val pos"><span class="kz-num">+5,000</span> جنيه</span></div>' : "") +
+        '<div class="row"><span>الرصيد في الخزنة</span><span class="val"><span class="kz-num">' + fmt(S.bal) + '</span> جنيه</span></div>' +
+      '</div>' +
+    '</div>' +
+    '<button class="kz-cta" data-a="next">' + (S.r + 1 < ROUNDS.length ? "الجولة اللي بعدها" : "شوف النتيجة") + icon("arrow") + '</button>' +
+  '</div></div>';
+}
+
+function gradeOf(s) {
+  for (var i = 0; i < GRADES.length; i++) if (s >= GRADES[i].min) return GRADES[i];
+  return GRADES[GRADES.length - 1];
+}
+
+function finalScreen() {
+  var g = gradeOf(S.score), pct = Math.round(S.score / TOTAL_PTS * 100), h, i;
+  h = '<div class="kz-screen"><div class="kz-wrap">' +
+    '<div class="kz-top"><span class="kz-mini"><span class="kz-mark sm">' + BR.mark + '</span>' +
+      '<span class="nm lat">' + BR.name + '</span></span>' +
+      '<span class="kz-round">النتيجة النهائية</span></div>' +
+    '<div class="kz-card">' +
+      '<div class="kz-ring" style="--p:' + pct + '"><span class="in"><b class="kz-num">' + S.score + '</b>' +
+        '<span>من ' + TOTAL_PTS + ' نقطة</span></span></div>' +
+      '<div class="kz-grade"><h3>' + g.t + '</h3><p>' + g.d + '</p></div>' +
+      '<div class="kz-brk">';
+  for (i = 0; i < ROUNDS.length; i++) {
+    h += '<div class="row"><span>الجولة ' + (i + 1) + ' · ' + ROUNDS[i].short + '</span><span class="val kz-num">' +
+      (S.rScores[i] || 0) + ' / ' + ROUND_PTS[i] + '</span></div>';
+  }
+  h += '<div class="row"><span>الرصيد الختامي</span><span class="val"><span class="kz-num">' + fmt(S.bal) + '</span> جنيه</span></div>' +
+    '</div>';
+  if (S.bal < 18000) {
+    h += '<div class="kz-note">رصيدك أقل من 18,000 جنيه. في اللعبة الأصلية ده معناه إنك بتنزل ترتيب واحد مهما كان مجموع نقطك — الرصيد السليم جزء من التقييم.</div>';
+  } else {
+    h += '<div class="kz-note">أعلى رصيد ممكن في اللعبة 21,100 جنيه، وده بيحصل لو كل بطاقة في المواقف خدت أحسن قرار. إنت وصلت ' + fmt(S.bal) + '.</div>';
+  }
+  h += '<div class="kz-quote">' + CLOSING + '</div>' +
+    '</div>' +
+    '<button class="kz-cta ghost" data-a="replay">' + icon("replay") + 'العب تاني</button>' +
+    creditLine() +
+    '</div></div>';
+  return h;
+}
+
+function render() {
+  var html;
+  if (S.screen === "title") html = titleScreen();
+  else if (S.screen === "intro") html = introScreen();
+  else if (S.screen === "ask" || S.screen === "fb") html = askScreen();
+  else if (S.screen === "rend") html = roundEndScreen();
+  else html = finalScreen();
+  app.innerHTML = html;
+  app.setAttribute("data-screen", S.screen);
+  app.setAttribute("data-round", String(S.r + 1));
+  last.bal = S.bal; last.score = S.score;
+  if (!firstRender && app.scrollIntoView) {
+    try {
+      if (S.screen === "fb") {
+        var fb = app.querySelector('[data-fb="1"]');
+        if (fb) fb.scrollIntoView({ block: "nearest" });
+      } else {
+        app.scrollIntoView({ block: "start" });
+      }
+    } catch (e) {}
+  }
+  firstRender = false;
+}
+
+function pick(i) {
+  if (S.screen !== "ask") return;
+  var q = curQ(), pts = 0, bal = 0, note = "";
+  if (q.type === "yn") {
+    pts = (i === (q.ok ? 0 : 1)) ? 1 : 0;
+  } else {
+    var o = q.opts[i];
+    pts = o.pts; bal = o.bal || 0; note = o.note || "";
+  }
+  S.chosen = i; S.got = pts; S.delta = bal; S.note = note;
+  S.score += pts; S.rScore += pts; S.bal += bal; S.done++;
+  S.screen = "fb";
+  render();
+}
+
+function advance() {
+  if (S.screen === "intro") { S.screen = "ask"; }
+  else if (S.screen === "fb") {
+    if (S.q + 1 < ROUNDS[S.r].qs.length) { S.q++; S.screen = "ask"; }
+    else { S.rScores[S.r] = S.rScore;
+      if (S.r === 1 && !S.sponsor) { S.bal += 5000; S.sponsor = true; }
+      S.screen = "rend"; }
+  } else if (S.screen === "rend") {
+    if (S.r + 1 < ROUNDS.length) { S.r++; S.q = 0; S.rScore = 0; S.screen = "intro"; }
+    else { S.screen = "final"; }
+  }
+  render();
+}
+
+app.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button[data-a]") : null;
+  if (!b) return;
+  var a = b.getAttribute("data-a");
+  if (a === "go") { S.screen = "intro"; render(); }
+  else if (a === "next") { advance(); }
+  else if (a === "pick") { pick(parseInt(b.getAttribute("data-i"), 10)); }
+  else if (a === "replay") { S = newState(); render(); }
+});
+
+S = newState();
+render();
+
+}
+
+mountKhazna(document.getElementById('kz'), {"key":"fin","name":"Financial Management","kicker":"منطقة أمين الخزينة","mark":"FM","credit":"إعداد: محمد هاني","footer":""});
+</script>
+</body>
+</html>
